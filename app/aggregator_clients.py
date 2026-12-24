@@ -251,12 +251,16 @@ def fetch_adzuna(params: dict) -> list[dict]:
         )
 
     params = dict(params)  # don't mutate the caller's dict (reused across runs)
+    country = params.pop("country", "ca")
+    if not isinstance(country, str) or not re.fullmatch(r"[A-Za-z]{2}", country.strip()):
+        raise ValueError("Adzuna country must be a two-letter country code")
+    country = country.strip().lower()
     max_pages = params.pop("max_pages", 5)
     results_per_page = params.get("results_per_page", 50)
 
     jobs = []
     for page in range(1, max_pages + 1):
-        url = f"https://api.adzuna.com/v1/api/jobs/ca/search/{page}"
+        url = f"https://api.adzuna.com/v1/api/jobs/{country}/search/{page}"
         query = {
             "app_id": app_id,
             "app_key": app_key,

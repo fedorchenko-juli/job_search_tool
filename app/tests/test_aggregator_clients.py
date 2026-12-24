@@ -14,6 +14,8 @@ python -m pytest app/tests/test_aggregator_clients.py
 """
 from unittest.mock import patch, MagicMock
 
+import pytest
+
 from app import aggregator_clients
 
 
@@ -71,6 +73,29 @@ def test_full_description_returns_none_on_failure():
 
     assert aggregator_clients.fetch_full_description("") == {"description": None, "ats": None, "slug": None}
     print("fetch_full_description: empty url -> empty result — OK")
+
+
+@pytest.mark.parametrize("params, country", [({}, "ca"), ({"country": " US ", "where": "Boston"}, "us")])
+def test_adzuna_country_selects_search_path(monkeypatch, params, country):
+    monkeypatch.setenv("ADZUNA_APP_ID", "id")
+    monkeypatch.setenv("ADZUNA_APP_KEY", "key")
+    original = params.copy()
+    with patch.object(aggregator_clients.httpx, "get", return_value=_fake_response("", {"results": []})) as get:
+        aggregator_clients.fetch_adzuna(params)
+    assert get.call_args.args[0] == f"https://api.adzuna.com/v1/api/jobs/{country}/search/1"
+    query = get.call_args.kwargs["params"]
+    assert "country" not in query
+    assert query.get("where") == original.get("where")
+    assert params == original
+
+
+def test_adzuna_rejects_invalid_country_before_request(monkeypatch):
+    monkeypatch.setenv("ADZUNA_APP_ID", "id")
+    monkeypatch.setenv("ADZUNA_APP_KEY", "key")
+    with patch.object(aggregator_clients.httpx, "get") as get:
+        with pytest.raises(ValueError, match="country"):
+            aggregator_clients.fetch_adzuna({"country": "us/search"})
+        get.assert_not_called()
 
 
 def test_adzuna_only_fetches_full_jd_for_promising_thin_snippets():
