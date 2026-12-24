@@ -5,12 +5,13 @@
 #
 # type: one of "adzuna" | "remotive"
 # params: passed straight through to that aggregator's search API, EXCEPT
+#   country (adzuna only) selects the search endpoint, default "ca".
 #   max_pages (adzuna only) — a pipeline-level control consumed by
 #   fetch_adzuna() before building the request, not sent to Adzuna itself.
 #
-# EDIT ME: every Adzuna entry's `where` below is Alberta/Canada (the
+# EDIT ME: every Adzuna entry below searches Alberta/Canada (the
 # original author's search) and `what` targets their keywords/stack.
-# Replace both with your own location and role keywords — and make sure
+# Set country, where and what for your own search — and make sure
 # they match filters.yaml's location_allow_patterns/stack_core, or a real
 # result will still get filtered out downstream.
 
@@ -18,6 +19,7 @@ aggregators:
   - name: Adzuna (Canada, software engineer)
     type: adzuna
     params:
+      country: "ca"
       what: "software engineer"
       where: "Alberta"
       results_per_page: 50
@@ -31,6 +33,7 @@ aggregators:
   - name: Adzuna (Canada, remote backend/fullstack)
     type: adzuna
     params:
+      country: "ca"
       what: "backend engineer OR full stack"
       where: "Canada"
       results_per_page: 50
@@ -39,6 +42,7 @@ aggregators:
   - name: Adzuna (Canada, remote senior software engineer)
     type: adzuna
     params:
+      country: "ca"
       what: "software engineer"
       where: "Canada"
       results_per_page: 50

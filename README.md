@@ -85,8 +85,10 @@ actual stack:
 3. **`companies.yaml`** — the company registry. Ships with the original
    author's real target list; add/remove companies to match who you're
    actually applying to (see the file's header comment for the format).
-   `aggregators.yaml`'s `where` params are also location-specific —
-   update those too if you're not targeting Alberta/Canada.
+   In each Adzuna entry in `aggregators.yaml`, set `params.country` to the
+   two-letter market code and `params.where` to a location in that market.
+   For example, use `country: "us"` and `where: "Boston"` for Boston.
+   Omitting `country` keeps the Canadian default (`"ca"`).
 
 ## Usage
 
